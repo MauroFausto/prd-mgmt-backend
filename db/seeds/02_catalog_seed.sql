@@ -1,0 +1,63 @@
+BEGIN;
+
+INSERT INTO "Category" (id, code, name, path, is_active)
+VALUES
+  ('00000000-0000-0000-0000-000000001001', 'electronics', 'Electronics', '/electronics', true),
+  ('00000000-0000-0000-0000-000000001002', 'computers', 'Computers', '/electronics/computers', true),
+  ('00000000-0000-0000-0000-000000001003', 'accessories', 'Accessories', '/electronics/accessories', true)
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO "Brand" (id, code, name, is_active)
+VALUES
+  ('00000000-0000-0000-0000-000000001011', 'acme-brand', 'ACME Brand', true),
+  ('00000000-0000-0000-0000-000000001012', 'neo-brand', 'Neo Brand', true)
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO "ProductFamily" (id, code, name, is_variant_enabled)
+VALUES
+  ('00000000-0000-0000-0000-000000001021', 'notebooks', 'Notebooks', true)
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO "Product" (
+  id, family_id, category_id, brand_id, code, name, description, price, stock_quantity, lifecycle_state, approval_state, publication_state
+)
+VALUES
+  ('00000000-0000-0000-0000-000000001101', '00000000-0000-0000-0000-000000001021', '00000000-0000-0000-0000-000000001002', '00000000-0000-0000-0000-000000001011', 'NB-001', 'Notebook Pro 14', 'Notebook 14 pol', 5500, 20, 'ACTIVE', 'APPROVED', 'PUBLISHED'),
+  ('00000000-0000-0000-0000-000000001102', '00000000-0000-0000-0000-000000001021', '00000000-0000-0000-0000-000000001002', '00000000-0000-0000-0000-000000001012', 'NB-002', 'Notebook Air 13', 'Notebook leve', 4300, 15, 'DRAFT', 'NOT_SUBMITTED', 'DRAFT'),
+  ('00000000-0000-0000-0000-000000001103', '00000000-0000-0000-0000-000000001021', '00000000-0000-0000-0000-000000001003', '00000000-0000-0000-0000-000000001011', 'MS-001', 'Mouse Wireless', 'Mouse 2.4ghz', 120, 80, 'ACTIVE', 'APPROVED', 'PUBLISHED')
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO "Sku" (id, product_id, sku_code, status)
+VALUES
+  ('00000000-0000-0000-0000-000000001201', '00000000-0000-0000-0000-000000001101', 'NB-001-8-256', 'ACTIVE'),
+  ('00000000-0000-0000-0000-000000001202', '00000000-0000-0000-0000-000000001101', 'NB-001-16-512', 'ACTIVE'),
+  ('00000000-0000-0000-0000-000000001203', '00000000-0000-0000-0000-000000001102', 'NB-002-8-256', 'DRAFT'),
+  ('00000000-0000-0000-0000-000000001204', '00000000-0000-0000-0000-000000001103', 'MS-001-BLK', 'ACTIVE')
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO "MediaAsset" (id, storage_provider, storage_key, mime_type)
+VALUES
+  ('00000000-0000-0000-0000-000000001301', 's3', 'products/nb-001/front.jpg', 'image/jpeg')
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO "ProductMedia" (id, product_id, media_asset_id, media_role, is_primary)
+VALUES
+  ('00000000-0000-0000-0000-000000001311', '00000000-0000-0000-0000-000000001101', '00000000-0000-0000-0000-000000001301', 'gallery', true)
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO "Channel" (id, code, name, is_active)
+VALUES
+  ('00000000-0000-0000-0000-000000001401', 'web', 'Web Store', true)
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO "ProductPublication" (id, product_id, channel_id, status, published_at)
+VALUES
+  ('00000000-0000-0000-0000-000000001411', '00000000-0000-0000-0000-000000001101', '00000000-0000-0000-0000-000000001401', 'PUBLISHED', NOW())
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO "CompletenessSnapshot" (id, product_id, channel_id, required_count, filled_count, completeness_percent)
+VALUES
+  ('00000000-0000-0000-0000-000000001421', '00000000-0000-0000-0000-000000001101', '00000000-0000-0000-0000-000000001401', 10, 9, 90)
+ON CONFLICT (id) DO NOTHING;
+
+COMMIT;

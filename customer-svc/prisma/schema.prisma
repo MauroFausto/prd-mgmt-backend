@@ -1,0 +1,46 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model CustomerCompany {
+  id          String              @id @default(uuid())
+  tenantId    String              @map("tenant_id")
+  legalName   String              @map("legal_name")
+  tradeName   String?             @map("trade_name")
+  taxId       String              @map("tax_id")
+  status      String
+  approvedAt  DateTime?           @map("approved_at")
+  memberships CompanyMembership[]
+  addresses   DeliveryAddress[]
+  @@unique([tenantId, taxId])
+}
+
+model CompanyMembership {
+  id          String          @id @default(uuid())
+  companyId   String          @map("company_id")
+  userId      String          @map("user_id")
+  companyRole String          @map("company_role")
+  isDefault   Boolean         @default(false) @map("is_default")
+  isActive    Boolean         @default(true) @map("is_active")
+  company     CustomerCompany @relation(fields: [companyId], references: [id], onDelete: Restrict)
+}
+
+model DeliveryAddress {
+  id           String          @id @default(uuid())
+  companyId    String          @map("company_id")
+  label        String
+  recipient    String          @map("recipient_name")
+  street       String
+  city         String
+  state        String
+  postalCode   String          @map("postal_code")
+  countryCode  String          @map("country_code")
+  isDefault    Boolean         @default(false) @map("is_default")
+  isActive     Boolean         @default(true) @map("is_active")
+  deletedAt    DateTime?       @map("deleted_at")
+  company      CustomerCompany @relation(fields: [companyId], references: [id], onDelete: Restrict)
+}

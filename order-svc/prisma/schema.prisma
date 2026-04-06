@@ -1,0 +1,79 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Order {
+  id                String               @id @default(uuid())
+  orderNumber       String               @unique @map("order_number")
+  companyId         String               @map("company_id")
+  createdByUserId   String               @map("created_by_user_id")
+  deliveryAddressId String               @map("delivery_address_id")
+  status            String
+  paymentStatus     String               @map("payment_status")
+  totalAmount       Decimal              @default(0) @map("total_amount")
+  currencyCode      String               @default("BRL") @map("currency_code")
+  requestedAt       DateTime             @default(now()) @map("requested_at")
+  deliveredAt       DateTime?            @map("delivered_at")
+  rowVersion        BigInt               @default(0) @map("row_version")
+  items             OrderItem[]
+  statusHistory     OrderStatusHistory[]
+  shipments         Shipment[]
+}
+
+model OrderItem {
+  id                String  @id @default(uuid())
+  orderId           String  @map("order_id")
+  skuId             String  @map("sku_id")
+  skuCode           String  @map("sku_code")
+  productName       String  @map("product_name")
+  quantity          Decimal
+  unitPriceSnapshot Decimal @map("unit_price_snapshot")
+  totalPrice        Decimal @map("total_price")
+  itemStatus        String  @map("item_status")
+  order             Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+}
+
+model OrderStatusHistory {
+  id              String   @id @default(uuid())
+  orderId         String   @map("order_id")
+  fromStatus      String?  @map("from_status")
+  toStatus        String   @map("to_status")
+  changedByUserId String?  @map("changed_by_user_id")
+  notes           String?
+  changedAt       DateTime @default(now()) @map("changed_at")
+  order           Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+}
+
+model Shipment {
+  id                   String                 @id @default(uuid())
+  orderId              String                 @map("order_id")
+  carrierName          String                 @map("carrier_name")
+  trackingCode         String                 @map("tracking_code")
+  status               String
+  originLatitude       Float                  @map("origin_latitude")
+  originLongitude      Float                  @map("origin_longitude")
+  destinationLatitude  Float                  @map("destination_latitude")
+  destinationLongitude Float                  @map("destination_longitude")
+  shippedAt            DateTime?              @map("shipped_at")
+  deliveredAt          DateTime?              @map("delivered_at")
+  order                Order                  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  trackingPoints       ShipmentTrackingPoint[]
+}
+
+model ShipmentTrackingPoint {
+  id                String   @id @default(uuid())
+  shipmentId        String   @map("shipment_id")
+  latitude          Float
+  longitude         Float
+  altitude          Float?
+  speed             Float?
+  heading           Float?
+  accuracy          Float?
+  statusDescription String?  @map("status_description")
+  capturedAt        DateTime @default(now()) @map("captured_at")
+  shipment          Shipment @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+}

@@ -1,0 +1,47 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model ImportJob {
+  id         String   @id @default(uuid())
+  sourceType String   @map("source_type")
+  fileName   String   @map("file_name")
+  status     String
+  totalRows  Int      @default(0) @map("total_rows")
+  successRows Int     @default(0) @map("success_rows")
+  failedRows Int      @default(0) @map("failed_rows")
+  startedAt  DateTime @default(now()) @map("started_at")
+  finishedAt DateTime? @map("finished_at")
+}
+
+model IntegrationJob {
+  id           String   @id @default(uuid())
+  targetSystem String   @map("target_system")
+  eventType    String   @map("event_type")
+  status       String
+  startedAt    DateTime @default(now()) @map("started_at")
+  finishedAt   DateTime? @map("finished_at")
+  errors       IntegrationError[]
+}
+
+model IntegrationError {
+  id               String         @id @default(uuid())
+  integrationJobId String         @map("integration_job_id")
+  errorCode        String         @map("error_code")
+  errorMessage     String         @map("error_message")
+  createdAt        DateTime       @default(now()) @map("created_at")
+  integrationJob   IntegrationJob @relation(fields: [integrationJobId], references: [id], onDelete: Cascade)
+}
+
+model OutboxEvent {
+  id          String   @id @default(uuid())
+  eventType   String   @map("event_type")
+  payload     Json
+  status      String
+  createdAt   DateTime @default(now()) @map("created_at")
+  processedAt DateTime? @map("processed_at")
+}

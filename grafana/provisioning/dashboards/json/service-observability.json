@@ -1,0 +1,84 @@
+{
+  "id": null,
+  "uid": "product-mgmt-observability",
+  "title": "Service Observability",
+  "tags": ["microservices", "pino", "loki"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "10s",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "service",
+        "type": "textbox",
+        "label": "Service Label",
+        "query": "identity-svc",
+        "current": {
+          "text": "identity-svc",
+          "value": "identity-svc"
+        }
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Request Logs",
+      "type": "logs",
+      "targets": [
+        {
+          "expr": "{service=\"${service}\"}",
+          "queryType": "range",
+          "refId": "A"
+        }
+      ],
+      "gridPos": {
+        "h": 14,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": 2,
+      "title": "Error Rate (5m)",
+      "type": "timeseries",
+      "targets": [
+        {
+          "expr": "sum(count_over_time({service=\"${service}\"} |= \"error\" [5m]))",
+          "queryType": "range",
+          "refId": "A"
+        }
+      ],
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 14
+      }
+    },
+    {
+      "id": 3,
+      "title": "Throughput (5m)",
+      "type": "timeseries",
+      "targets": [
+        {
+          "expr": "sum(count_over_time({service=\"${service}\"} [5m]))",
+          "queryType": "range",
+          "refId": "A"
+        }
+      ],
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 14
+      }
+    }
+  ]
+}

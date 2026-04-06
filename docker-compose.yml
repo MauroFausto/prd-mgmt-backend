@@ -1,0 +1,254 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: ${PG_DUMMY_ENV_PASSWORD}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./init-databases.sql:/docker-entrypoint-initdb.d/01-init.sql
+
+  identity-svc:
+    build:
+      context: .
+      dockerfile: identity-svc/Dockerfile
+    environment:
+      DATABASE_URL: postgresql://admin:${PG_DUMMY_ENV_PASSWORD}@postgres:5432/identity_db
+      JWT_PRIVATE_KEY: ${JWT_PRIVATE_KEY}
+      JWT_PUBLIC_KEY: ${JWT_PUBLIC_KEY}
+      SERVICE_NAME: identity-svc
+      LOKI_URL: http://loki-identity:3100
+    depends_on: [postgres, loki-identity]
+    ports: ["3001:3000"]
+
+  catalog-svc:
+    build:
+      context: .
+      dockerfile: catalog-svc/Dockerfile
+    environment:
+      DATABASE_URL: postgresql://admin:${PG_DUMMY_ENV_PASSWORD}@postgres:5432/catalog_db
+      JWT_PUBLIC_KEY: ${JWT_PUBLIC_KEY}
+      SERVICE_NAME: catalog-svc
+      LOKI_URL: http://loki-catalog:3100
+    depends_on: [postgres, loki-catalog]
+    ports: ["3002:3000"]
+
+  commercial-svc:
+    build:
+      context: .
+      dockerfile: commercial-svc/Dockerfile
+    environment:
+      DATABASE_URL: postgresql://admin:${PG_DUMMY_ENV_PASSWORD}@postgres:5432/commercial_db
+      JWT_PUBLIC_KEY: ${JWT_PUBLIC_KEY}
+      SERVICE_NAME: commercial-svc
+      LOKI_URL: http://loki-commercial:3100
+    depends_on: [postgres, loki-commercial]
+    ports: ["3003:3000"]
+
+  customer-svc:
+    build:
+      context: .
+      dockerfile: customer-svc/Dockerfile
+    environment:
+      DATABASE_URL: postgresql://admin:${PG_DUMMY_ENV_PASSWORD}@postgres:5432/customer_db
+      JWT_PUBLIC_KEY: ${JWT_PUBLIC_KEY}
+      SERVICE_NAME: customer-svc
+      LOKI_URL: http://loki-customer:3100
+    depends_on: [postgres, loki-customer]
+    ports: ["3004:3000"]
+
+  order-svc:
+    build:
+      context: .
+      dockerfile: order-svc/Dockerfile
+    environment:
+      DATABASE_URL: postgresql://admin:${PG_DUMMY_ENV_PASSWORD}@postgres:5432/order_db
+      JWT_PUBLIC_KEY: ${JWT_PUBLIC_KEY}
+      GPS_SIMULATION_INTERVAL_MS: ${GPS_SIMULATION_INTERVAL_MS:-30000}
+      SERVICE_NAME: order-svc
+      LOKI_URL: http://loki-order:3100
+    depends_on: [postgres, loki-order]
+    ports: ["3005:3000"]
+
+  workflow-svc:
+    build:
+      context: .
+      dockerfile: workflow-svc/Dockerfile
+    environment:
+      DATABASE_URL: postgresql://admin:${PG_DUMMY_ENV_PASSWORD}@postgres:5432/workflow_db
+      JWT_PUBLIC_KEY: ${JWT_PUBLIC_KEY}
+      SERVICE_NAME: workflow-svc
+      LOKI_URL: http://loki-workflow:3100
+    depends_on: [postgres, loki-workflow]
+    ports: ["3006:3000"]
+
+  integration-svc:
+    build:
+      context: .
+      dockerfile: integration-svc/Dockerfile
+    environment:
+      DATABASE_URL: postgresql://admin:${PG_DUMMY_ENV_PASSWORD}@postgres:5432/integration_db
+      JWT_PUBLIC_KEY: ${JWT_PUBLIC_KEY}
+      SERVICE_NAME: integration-svc
+      LOKI_URL: http://loki-integration:3100
+    depends_on: [postgres, loki-integration]
+    ports: ["3007:3000"]
+
+  loki-identity:
+    image: grafana/loki:3.0.0
+    command: -config.file=/etc/loki/loki-config.yml
+    ports: ["3101:3100"]
+    volumes:
+      - ./grafana/loki/loki-config.yml:/etc/loki/loki-config.yml
+      - loki_identity_data:/loki
+
+  grafana-identity:
+    image: grafana/grafana:11.1.4
+    ports: ["4001:3000"]
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      LOKI_URL: http://loki-identity:3100
+    depends_on: [loki-identity]
+    volumes:
+      - ./grafana/provisioning/datasources/loki.yml:/etc/grafana/provisioning/datasources/loki.yml
+      - ./grafana/provisioning/dashboards/dashboard-provider.yml:/etc/grafana/provisioning/dashboards/dashboard-provider.yml
+      - ./grafana/provisioning/dashboards/json:/etc/grafana/provisioning/dashboards/json
+
+  loki-catalog:
+    image: grafana/loki:3.0.0
+    command: -config.file=/etc/loki/loki-config.yml
+    ports: ["3102:3100"]
+    volumes:
+      - ./grafana/loki/loki-config.yml:/etc/loki/loki-config.yml
+      - loki_catalog_data:/loki
+
+  grafana-catalog:
+    image: grafana/grafana:11.1.4
+    ports: ["4002:3000"]
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      LOKI_URL: http://loki-catalog:3100
+    depends_on: [loki-catalog]
+    volumes:
+      - ./grafana/provisioning/datasources/loki.yml:/etc/grafana/provisioning/datasources/loki.yml
+      - ./grafana/provisioning/dashboards/dashboard-provider.yml:/etc/grafana/provisioning/dashboards/dashboard-provider.yml
+      - ./grafana/provisioning/dashboards/json:/etc/grafana/provisioning/dashboards/json
+
+  loki-commercial:
+    image: grafana/loki:3.0.0
+    command: -config.file=/etc/loki/loki-config.yml
+    ports: ["3103:3100"]
+    volumes:
+      - ./grafana/loki/loki-config.yml:/etc/loki/loki-config.yml
+      - loki_commercial_data:/loki
+
+  grafana-commercial:
+    image: grafana/grafana:11.1.4
+    ports: ["4003:3000"]
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      LOKI_URL: http://loki-commercial:3100
+    depends_on: [loki-commercial]
+    volumes:
+      - ./grafana/provisioning/datasources/loki.yml:/etc/grafana/provisioning/datasources/loki.yml
+      - ./grafana/provisioning/dashboards/dashboard-provider.yml:/etc/grafana/provisioning/dashboards/dashboard-provider.yml
+      - ./grafana/provisioning/dashboards/json:/etc/grafana/provisioning/dashboards/json
+
+  loki-customer:
+    image: grafana/loki:3.0.0
+    command: -config.file=/etc/loki/loki-config.yml
+    ports: ["3104:3100"]
+    volumes:
+      - ./grafana/loki/loki-config.yml:/etc/loki/loki-config.yml
+      - loki_customer_data:/loki
+
+  grafana-customer:
+    image: grafana/grafana:11.1.4
+    ports: ["4004:3000"]
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      LOKI_URL: http://loki-customer:3100
+    depends_on: [loki-customer]
+    volumes:
+      - ./grafana/provisioning/datasources/loki.yml:/etc/grafana/provisioning/datasources/loki.yml
+      - ./grafana/provisioning/dashboards/dashboard-provider.yml:/etc/grafana/provisioning/dashboards/dashboard-provider.yml
+      - ./grafana/provisioning/dashboards/json:/etc/grafana/provisioning/dashboards/json
+
+  loki-order:
+    image: grafana/loki:3.0.0
+    command: -config.file=/etc/loki/loki-config.yml
+    ports: ["3105:3100"]
+    volumes:
+      - ./grafana/loki/loki-config.yml:/etc/loki/loki-config.yml
+      - loki_order_data:/loki
+
+  grafana-order:
+    image: grafana/grafana:11.1.4
+    ports: ["4005:3000"]
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      LOKI_URL: http://loki-order:3100
+    depends_on: [loki-order]
+    volumes:
+      - ./grafana/provisioning/datasources/loki.yml:/etc/grafana/provisioning/datasources/loki.yml
+      - ./grafana/provisioning/dashboards/dashboard-provider.yml:/etc/grafana/provisioning/dashboards/dashboard-provider.yml
+      - ./grafana/provisioning/dashboards/json:/etc/grafana/provisioning/dashboards/json
+
+  loki-workflow:
+    image: grafana/loki:3.0.0
+    command: -config.file=/etc/loki/loki-config.yml
+    ports: ["3106:3100"]
+    volumes:
+      - ./grafana/loki/loki-config.yml:/etc/loki/loki-config.yml
+      - loki_workflow_data:/loki
+
+  grafana-workflow:
+    image: grafana/grafana:11.1.4
+    ports: ["4006:3000"]
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      LOKI_URL: http://loki-workflow:3100
+    depends_on: [loki-workflow]
+    volumes:
+      - ./grafana/provisioning/datasources/loki.yml:/etc/grafana/provisioning/datasources/loki.yml
+      - ./grafana/provisioning/dashboards/dashboard-provider.yml:/etc/grafana/provisioning/dashboards/dashboard-provider.yml
+      - ./grafana/provisioning/dashboards/json:/etc/grafana/provisioning/dashboards/json
+
+  loki-integration:
+    image: grafana/loki:3.0.0
+    command: -config.file=/etc/loki/loki-config.yml
+    ports: ["3107:3100"]
+    volumes:
+      - ./grafana/loki/loki-config.yml:/etc/loki/loki-config.yml
+      - loki_integration_data:/loki
+
+  grafana-integration:
+    image: grafana/grafana:11.1.4
+    ports: ["4007:3000"]
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      LOKI_URL: http://loki-integration:3100
+    depends_on: [loki-integration]
+    volumes:
+      - ./grafana/provisioning/datasources/loki.yml:/etc/grafana/provisioning/datasources/loki.yml
+      - ./grafana/provisioning/dashboards/dashboard-provider.yml:/etc/grafana/provisioning/dashboards/dashboard-provider.yml
+      - ./grafana/provisioning/dashboards/json:/etc/grafana/provisioning/dashboards/json
+
+volumes:
+  pg_data:
+  loki_identity_data:
+  loki_catalog_data:
+  loki_commercial_data:
+  loki_customer_data:
+  loki_order_data:
+  loki_workflow_data:
+  loki_integration_data:

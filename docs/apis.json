@@ -1,0 +1,834 @@
+{
+  "openapi": "3.1.0",
+  "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
+  "info": {
+    "title": "Product Management Backend APIs",
+    "version": "0.1.0",
+    "description": "Unified OpenAPI 3.1 document for all backend microservices."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3001",
+      "description": "identity-svc"
+    },
+    {
+      "url": "http://localhost:3002",
+      "description": "catalog-svc"
+    },
+    {
+      "url": "http://localhost:3003",
+      "description": "commercial-svc"
+    },
+    {
+      "url": "http://localhost:3004",
+      "description": "customer-svc"
+    },
+    {
+      "url": "http://localhost:3005",
+      "description": "order-svc"
+    },
+    {
+      "url": "http://localhost:3006",
+      "description": "workflow-svc"
+    },
+    {
+      "url": "http://localhost:3007",
+      "description": "integration-svc"
+    }
+  ],
+  "tags": [
+    {
+      "name": "identity-svc"
+    },
+    {
+      "name": "catalog-svc"
+    },
+    {
+      "name": "commercial-svc"
+    },
+    {
+      "name": "customer-svc"
+    },
+    {
+      "name": "order-svc"
+    },
+    {
+      "name": "workflow-svc"
+    },
+    {
+      "name": "integration-svc"
+    }
+  ],
+  "paths": {
+    "/api/auth/login": {
+      "post": {
+        "tags": [
+          "identity-svc"
+        ],
+        "operationId": "identityLogin",
+        "summary": "Login mock returning access and refresh token",
+        "x-implemented": true,
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Login success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/products": {
+      "post": {
+        "tags": [
+          "catalog-svc"
+        ],
+        "operationId": "catalogCreateProduct",
+        "summary": "Create product in DRAFT state",
+        "x-implemented": true,
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateProductRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Product created"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "catalog-svc"
+        ],
+        "operationId": "catalogListProducts",
+        "summary": "List products",
+        "x-implemented": true,
+        "responses": {
+          "200": {
+            "description": "Products list"
+          }
+        }
+      }
+    },
+    "/api/products/{id}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/IdPathParam"
+        }
+      ],
+      "get": {
+        "tags": [
+          "catalog-svc"
+        ],
+        "operationId": "catalogGetProductById",
+        "summary": "Get product details",
+        "x-implemented": true,
+        "responses": {
+          "200": {
+            "description": "Product details"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "catalog-svc"
+        ],
+        "operationId": "catalogUpdateProductById",
+        "summary": "Update product",
+        "x-implemented": true,
+        "responses": {
+          "200": {
+            "description": "Product updated"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "catalog-svc"
+        ],
+        "operationId": "catalogDeleteProductById",
+        "summary": "Delete product (soft delete)",
+        "x-implemented": true,
+        "responses": {
+          "200": {
+            "description": "Product deleted"
+          }
+        }
+      }
+    },
+    "/api/products/{id}/skus": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/IdPathParam"
+        }
+      ],
+      "post": {
+        "tags": [
+          "catalog-svc"
+        ],
+        "operationId": "catalogCreateSkuForProduct",
+        "summary": "Create SKU for product",
+        "x-implemented": false,
+        "responses": {
+          "501": {
+            "description": "Planned endpoint"
+          }
+        }
+      }
+    },
+    "/api/products/{id}/submit-review": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/IdPathParam"
+        }
+      ],
+      "post": {
+        "tags": [
+          "catalog-svc"
+        ],
+        "operationId": "catalogSubmitProductForReview",
+        "summary": "Submit product for review",
+        "x-implemented": false,
+        "responses": {
+          "501": {
+            "description": "Planned endpoint"
+          }
+        }
+      }
+    },
+    "/api/products/{id}/publish": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/IdPathParam"
+        }
+      ],
+      "post": {
+        "tags": [
+          "catalog-svc"
+        ],
+        "operationId": "catalogPublishProduct",
+        "summary": "Publish product",
+        "x-implemented": false,
+        "responses": {
+          "501": {
+            "description": "Planned endpoint"
+          }
+        }
+      }
+    },
+    "/api/products/{id}/completeness": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/IdPathParam"
+        }
+      ],
+      "get": {
+        "tags": [
+          "catalog-svc"
+        ],
+        "operationId": "catalogGetProductCompleteness",
+        "summary": "Get product completeness",
+        "x-implemented": false,
+        "responses": {
+          "501": {
+            "description": "Planned endpoint"
+          }
+        }
+      }
+    },
+    "/api/price-lists": {
+      "post": {
+        "tags": [
+          "commercial-svc"
+        ],
+        "operationId": "commercialCreatePriceList",
+        "summary": "Create price list",
+        "x-implemented": true,
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePriceListRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Price list created"
+          }
+        }
+      }
+    },
+    "/api/customer-account-requests": {
+      "post": {
+        "tags": [
+          "customer-svc"
+        ],
+        "operationId": "customerCreateAccountRequest",
+        "summary": "Create customer company account request",
+        "x-implemented": true,
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCustomerAccountRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Customer account request created"
+          }
+        }
+      }
+    },
+    "/api/customer/catalog": {
+      "get": {
+        "tags": [
+          "customer-svc"
+        ],
+        "operationId": "customerGetCatalog",
+        "summary": "Get customer catalog",
+        "x-implemented": false,
+        "responses": {
+          "501": {
+            "description": "Planned endpoint"
+          }
+        }
+      }
+    },
+    "/api/orders": {
+      "post": {
+        "tags": [
+          "order-svc"
+        ],
+        "operationId": "orderPlaceOrder",
+        "summary": "Place order",
+        "x-implemented": true,
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlaceOrderRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Order created"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "order-svc"
+        ],
+        "operationId": "orderListOrders",
+        "summary": "List orders",
+        "x-implemented": true,
+        "responses": {
+          "200": {
+            "description": "Orders list"
+          }
+        }
+      }
+    },
+    "/api/orders/{id}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/IdPathParam"
+        }
+      ],
+      "get": {
+        "tags": [
+          "order-svc"
+        ],
+        "operationId": "orderGetById",
+        "summary": "Get order details",
+        "x-implemented": true,
+        "responses": {
+          "200": {
+            "description": "Order details"
+          }
+        }
+      }
+    },
+    "/api/orders/{id}/confirm": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/IdPathParam"
+        }
+      ],
+      "put": {
+        "tags": [
+          "order-svc"
+        ],
+        "operationId": "orderConfirmById",
+        "summary": "Confirm order",
+        "x-implemented": true,
+        "responses": {
+          "200": {
+            "description": "Order confirmed"
+          }
+        }
+      }
+    },
+    "/api/orders/{id}/cancel": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/IdPathParam"
+        }
+      ],
+      "put": {
+        "tags": [
+          "order-svc"
+        ],
+        "operationId": "orderCancelById",
+        "summary": "Cancel order",
+        "x-implemented": true,
+        "responses": {
+          "200": {
+            "description": "Order cancelled"
+          }
+        }
+      }
+    },
+    "/api/orders/{id}/tracking": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/IdPathParam"
+        }
+      ],
+      "get": {
+        "tags": [
+          "order-svc"
+        ],
+        "operationId": "orderGetTrackingTimeline",
+        "summary": "Get order timeline",
+        "x-implemented": true,
+        "responses": {
+          "200": {
+            "description": "Tracking timeline returned"
+          }
+        }
+      }
+    },
+    "/api/orders/{id}/shipment": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/IdPathParam"
+        }
+      ],
+      "get": {
+        "tags": [
+          "order-svc"
+        ],
+        "operationId": "orderGetShipmentDetails",
+        "summary": "Get shipment details",
+        "x-implemented": false,
+        "responses": {
+          "501": {
+            "description": "Planned endpoint"
+          }
+        }
+      }
+    },
+    "/api/orders/{id}/shipment/live": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/IdPathParam"
+        }
+      ],
+      "get": {
+        "tags": [
+          "order-svc"
+        ],
+        "operationId": "orderGetShipmentLiveTracking",
+        "summary": "Get live mocked GPS tracking via SSE",
+        "x-implemented": true,
+        "responses": {
+          "200": {
+            "description": "SSE stream opened",
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/shipments/{id}/tracking-points": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/IdPathParam"
+        }
+      ],
+      "post": {
+        "tags": [
+          "order-svc"
+        ],
+        "operationId": "orderCreateShipmentTrackingPoint",
+        "summary": "Create shipment tracking point",
+        "x-implemented": false,
+        "responses": {
+          "501": {
+            "description": "Planned endpoint"
+          }
+        }
+      }
+    },
+    "/api/shipments/{id}/status": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/IdPathParam"
+        }
+      ],
+      "put": {
+        "tags": [
+          "order-svc"
+        ],
+        "operationId": "orderUpdateShipmentStatus",
+        "summary": "Update shipment status",
+        "x-implemented": false,
+        "responses": {
+          "501": {
+            "description": "Planned endpoint"
+          }
+        }
+      }
+    },
+    "/api/workflows": {
+      "post": {
+        "tags": [
+          "workflow-svc"
+        ],
+        "operationId": "workflowOpenWorkflow",
+        "summary": "Open workflow",
+        "x-implemented": true,
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OpenWorkflowRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Workflow opened"
+          }
+        }
+      }
+    },
+    "/api/workflows/inbox": {
+      "get": {
+        "tags": [
+          "workflow-svc"
+        ],
+        "operationId": "workflowGetInbox",
+        "summary": "Get workflow inbox",
+        "x-implemented": false,
+        "responses": {
+          "501": {
+            "description": "Planned endpoint"
+          }
+        }
+      }
+    },
+    "/api/workflows/{id}/approve": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/IdPathParam"
+        }
+      ],
+      "post": {
+        "tags": [
+          "workflow-svc"
+        ],
+        "operationId": "workflowApproveById",
+        "summary": "Approve workflow",
+        "x-implemented": false,
+        "responses": {
+          "501": {
+            "description": "Planned endpoint"
+          }
+        }
+      }
+    },
+    "/api/workflows/{id}/reject": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/IdPathParam"
+        }
+      ],
+      "post": {
+        "tags": [
+          "workflow-svc"
+        ],
+        "operationId": "workflowRejectById",
+        "summary": "Reject workflow",
+        "x-implemented": false,
+        "responses": {
+          "501": {
+            "description": "Planned endpoint"
+          }
+        }
+      }
+    },
+    "/api/outbox": {
+      "post": {
+        "tags": [
+          "integration-svc"
+        ],
+        "operationId": "integrationEnqueueOutboxEvent",
+        "summary": "Enqueue outbox event",
+        "x-implemented": true,
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OutboxEventRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Outbox event enqueued"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "IdPathParam": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      }
+    },
+    "schemas": {
+      "LoginRequest": {
+        "type": "object",
+        "required": [
+          "email",
+          "password"
+        ],
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "password": {
+            "type": "string"
+          }
+        }
+      },
+      "LoginResponse": {
+        "type": "object",
+        "required": [
+          "accessToken",
+          "refreshToken"
+        ],
+        "properties": {
+          "accessToken": {
+            "type": "string"
+          },
+          "refreshToken": {
+            "type": "string"
+          }
+        }
+      },
+      "CreateProductRequest": {
+        "type": "object",
+        "required": [
+          "code",
+          "name",
+          "familyId",
+          "categoryId",
+          "brandId",
+          "description",
+          "price",
+          "stockQuantity"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "familyId": {
+            "type": "string"
+          },
+          "categoryId": {
+            "type": "string"
+          },
+          "brandId": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "price": {
+            "type": "number"
+          },
+          "stockQuantity": {
+            "type": "integer"
+          }
+        }
+      },
+      "CreatePriceListRequest": {
+        "type": "object",
+        "required": [
+          "companyId",
+          "code",
+          "currencyCode"
+        ],
+        "properties": {
+          "companyId": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "currencyCode": {
+            "type": "string"
+          }
+        }
+      },
+      "CreateCustomerAccountRequest": {
+        "type": "object",
+        "required": [
+          "tenantId",
+          "legalName",
+          "taxId"
+        ],
+        "properties": {
+          "tenantId": {
+            "type": "string"
+          },
+          "legalName": {
+            "type": "string"
+          },
+          "taxId": {
+            "type": "string"
+          }
+        }
+      },
+      "PlaceOrderRequest": {
+        "type": "object",
+        "required": [
+          "orderNumber",
+          "companyId",
+          "createdByUserId",
+          "deliveryAddressId",
+          "items"
+        ],
+        "properties": {
+          "orderNumber": {
+            "type": "string"
+          },
+          "companyId": {
+            "type": "string"
+          },
+          "createdByUserId": {
+            "type": "string"
+          },
+          "deliveryAddressId": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "skuId",
+                "quantity",
+                "unitPrice"
+              ],
+              "properties": {
+                "skuId": {
+                  "type": "string"
+                },
+                "quantity": {
+                  "type": "number"
+                },
+                "unitPrice": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        }
+      },
+      "OpenWorkflowRequest": {
+        "type": "object",
+        "required": [
+          "productId",
+          "workflowType"
+        ],
+        "properties": {
+          "productId": {
+            "type": "string"
+          },
+          "workflowType": {
+            "type": "string"
+          }
+        }
+      },
+      "OutboxEventRequest": {
+        "type": "object",
+        "required": [
+          "eventType",
+          "payload"
+        ],
+        "properties": {
+          "eventType": {
+            "type": "string"
+          },
+          "payload": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        }
+      }
+    }
+  }
+}

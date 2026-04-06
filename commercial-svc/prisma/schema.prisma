@@ -1,0 +1,47 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model PriceList {
+  id           String      @id @default(uuid())
+  companyId    String      @map("company_id")
+  code         String      @unique
+  currencyCode String      @map("currency_code")
+  validFrom    DateTime    @map("valid_from")
+  validTo      DateTime?   @map("valid_to")
+  isActive     Boolean     @default(true) @map("is_active")
+  items        PriceListItem[]
+}
+
+model PriceListItem {
+  id               String    @id @default(uuid())
+  priceListId      String    @map("price_list_id")
+  skuId            String    @map("sku_id")
+  unitPrice        Decimal   @map("unit_price")
+  minQty           Decimal?  @map("min_qty")
+  maxDiscountPercent Decimal? @map("max_discount_percent")
+  priceList        PriceList @relation(fields: [priceListId], references: [id], onDelete: Cascade)
+}
+
+model Warehouse {
+  id      String             @id @default(uuid())
+  code    String             @unique
+  name    String
+  status  String
+  balances InventoryBalance[]
+}
+
+model InventoryBalance {
+  id          String    @id @default(uuid())
+  warehouseId String    @map("warehouse_id")
+  skuId       String    @map("sku_id")
+  onHand      Decimal   @map("on_hand")
+  reserved    Decimal   @map("reserved")
+  available   Decimal
+  snapshotAt  DateTime  @map("snapshot_at")
+  warehouse   Warehouse @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
+}

@@ -1,0 +1,173 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Category {
+  id          String    @id @default(uuid())
+  parentId    String?   @map("parent_category_id")
+  code        String    @unique
+  name        String
+  path        String
+  isActive    Boolean   @default(true) @map("is_active")
+  deletedAt   DateTime? @map("deleted_at")
+  parent      Category? @relation("CategoryTree", fields: [parentId], references: [id])
+  children    Category[] @relation("CategoryTree")
+  products    Product[]
+}
+
+model Brand {
+  id        String    @id @default(uuid())
+  code      String    @unique
+  name      String
+  isActive  Boolean   @default(true) @map("is_active")
+  deletedAt DateTime? @map("deleted_at")
+  products  Product[]
+}
+
+model ProductFamily {
+  id               String            @id @default(uuid())
+  code             String            @unique
+  name             String
+  isVariantEnabled Boolean           @default(false) @map("is_variant_enabled")
+  products         Product[]
+  familyAttributes FamilyAttribute[]
+}
+
+model AttributeGroup {
+  id                String                @id @default(uuid())
+  code              String                @unique
+  name              String
+  displayOrder      Int                   @default(0) @map("display_order")
+  attributeDefs     AttributeDefinition[]
+}
+
+model AttributeDefinition {
+  id               String               @id @default(uuid())
+  attributeGroupId String               @map("attribute_group_id")
+  code             String               @unique
+  name             String
+  levelType        String               @map("level_type")
+  dataType         String               @map("data_type")
+  attributeGroup   AttributeGroup       @relation(fields: [attributeGroupId], references: [id])
+  options          AttributeOption[]
+  familyAttributes FamilyAttribute[]
+}
+
+model AttributeOption {
+  id                    String              @id @default(uuid())
+  attributeDefinitionId String              @map("attribute_definition_id")
+  code                  String
+  label                 String
+  sortOrder             Int                 @default(0) @map("sort_order")
+  attributeDefinition   AttributeDefinition @relation(fields: [attributeDefinitionId], references: [id])
+}
+
+model FamilyAttribute {
+  id                    String              @id @default(uuid())
+  familyId              String              @map("family_id")
+  attributeDefinitionId String              @map("attribute_definition_id")
+  isRequired            Boolean             @default(false) @map("is_required")
+  isVariantAxis         Boolean             @default(false) @map("is_variant_axis")
+  family                ProductFamily       @relation(fields: [familyId], references: [id])
+  attributeDefinition   AttributeDefinition @relation(fields: [attributeDefinitionId], references: [id])
+}
+
+model Product {
+  id               String               @id @default(uuid())
+  familyId         String               @map("family_id")
+  categoryId       String               @map("category_id")
+  brandId          String               @map("brand_id")
+  code             String               @unique
+  name             String
+  description      String
+  price            Decimal              @default(0)
+  stockQuantity    Int                  @default(0) @map("stock_quantity")
+  lifecycleState   String               @map("lifecycle_state")
+  approvalState    String               @map("approval_state")
+  publicationState String               @map("publication_state")
+  deletedAt        DateTime?            @map("deleted_at")
+  rowVersion       BigInt               @default(0) @map("row_version")
+  family           ProductFamily        @relation(fields: [familyId], references: [id])
+  category         Category             @relation(fields: [categoryId], references: [id])
+  brand            Brand                @relation(fields: [brandId], references: [id])
+  skus             Sku[]
+  publications     ProductPublication[]
+  media            ProductMedia[]
+}
+
+model Sku {
+  id            String             @id @default(uuid())
+  productId     String             @map("product_id")
+  skuCode       String             @unique @map("sku_code")
+  status        String
+  deletedAt     DateTime?          @map("deleted_at")
+  rowVersion    BigInt             @default(0) @map("row_version")
+  product       Product            @relation(fields: [productId], references: [id], onDelete: Cascade)
+  attributeVals SkuAttributeValue[]
+}
+
+model ProductAttributeValue {
+  id                    String @id @default(uuid())
+  productId             String @map("product_id")
+  attributeDefinitionId String @map("attribute_definition_id")
+  valuePayload          Json   @map("value_payload")
+}
+
+model SkuAttributeValue {
+  id                    String @id @default(uuid())
+  skuId                 String @map("sku_id")
+  attributeDefinitionId String @map("attribute_definition_id")
+  valuePayload          Json   @map("value_payload")
+  sku                   Sku    @relation(fields: [skuId], references: [id], onDelete: Cascade)
+}
+
+model MediaAsset {
+  id              String       @id @default(uuid())
+  storageProvider String       @map("storage_provider")
+  storageKey      String       @map("storage_key")
+  mimeType        String       @map("mime_type")
+  productMedia    ProductMedia[]
+}
+
+model ProductMedia {
+  id          String     @id @default(uuid())
+  productId   String     @map("product_id")
+  mediaAssetId String    @map("media_asset_id")
+  mediaRole   String     @map("media_role")
+  isPrimary   Boolean    @default(false) @map("is_primary")
+  product     Product    @relation(fields: [productId], references: [id], onDelete: Cascade)
+  mediaAsset  MediaAsset @relation(fields: [mediaAssetId], references: [id])
+}
+
+model Channel {
+  id           String               @id @default(uuid())
+  code         String               @unique
+  name         String
+  isActive     Boolean              @default(true) @map("is_active")
+  publications ProductPublication[]
+}
+
+model ProductPublication {
+  id          String   @id @default(uuid())
+  productId   String   @map("product_id")
+  channelId   String   @map("channel_id")
+  status      String
+  publishedAt DateTime? @map("published_at")
+  product     Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  channel     Channel  @relation(fields: [channelId], references: [id])
+}
+
+model CompletenessSnapshot {
+  id                  String   @id @default(uuid())
+  productId           String   @map("product_id")
+  channelId           String?  @map("channel_id")
+  requiredCount       Int      @map("required_count")
+  filledCount         Int      @map("filled_count")
+  completenessPercent Decimal  @map("completeness_percent")
+  calculatedAt        DateTime @default(now()) @map("calculated_at")
+}

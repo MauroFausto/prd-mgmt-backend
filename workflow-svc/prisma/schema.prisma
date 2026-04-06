@@ -1,0 +1,50 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model ApprovalWorkflow {
+  id           String   @id @default(uuid())
+  productId    String   @map("product_id")
+  workflowType String   @map("workflow_type")
+  status       String
+  openedAt     DateTime @default(now()) @map("opened_at")
+  closedAt     DateTime? @map("closed_at")
+  steps        ApprovalStep[]
+}
+
+model ApprovalStep {
+  id             String           @id @default(uuid())
+  workflowId     String           @map("workflow_id")
+  stepOrder      Int              @map("step_order")
+  stepName       String           @map("step_name")
+  requiredRole   String           @map("required_role")
+  status         String
+  approvalWorkflow ApprovalWorkflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+  decisions      ApprovalDecision[]
+}
+
+model ApprovalDecision {
+  id             String       @id @default(uuid())
+  approvalStepId String       @map("approval_step_id")
+  decidedByUserId String      @map("decided_by_user_id")
+  decision       String
+  notes          String?
+  decidedAt      DateTime     @default(now()) @map("decided_at")
+  approvalStep   ApprovalStep @relation(fields: [approvalStepId], references: [id], onDelete: Cascade)
+}
+
+model DataIssue {
+  id               String   @id @default(uuid())
+  productId        String   @map("product_id")
+  issueCode        String   @map("issue_code")
+  severity         String
+  source           String
+  message          String
+  resolutionStatus String   @map("resolution_status")
+  createdAt        DateTime @default(now()) @map("created_at")
+  resolvedAt       DateTime? @map("resolved_at")
+}
